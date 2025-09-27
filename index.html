@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Career Guidance Tool</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #333;
+      text-align: center;
+      min-height: 100vh;
+      background: linear-gradient(-45deg, #ffd6e0, #d6e0ff, #ffe6b3, #b3ffe6);
+      background-size: 400% 400%;
+      animation: gradientBG 20s ease infinite;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientBG {
+      0% {background-position:0% 50%;}
+      50% {background-position:100% 50%;}
+      100% {background-position:0% 50%;}
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: url('https://www.transparenttextures.com/patterns/diagmonds.png');
+      opacity: 0.05;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      animation: float 20s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0,0) scale(1);}
+      50% { transform: translate(30px, -20px) scale(1.1);}
+      100% { transform: translate(0,0) scale(1);}
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 30px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      position: relative;
+      z-index: 1;
+      text-align: left;
+    }
+
+    h1, h2, h3 { color: #444; margin-bottom: 15px; }
+    label { display: block; margin-top: 15px; font-weight: bold; }
+    input, select, button { margin-top: 8px; padding: 10px; width: 95%; border-radius: 8px; border: 1px solid #aaa; font-size: 16px; }
+    button { background: #6a82fb; color: white; cursor: pointer; margin-top: 20px; transition: 0.3s; }
+    button:hover { background: #5a6de8; }
+
+    .job-option {
+      margin: 12px 0;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f1f1f1;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .job-option:hover { background: #d6e0ff; }
+
+    .back-btn { background: #ff7eb3; margin-top: 25px; }
+    .back-btn:hover { background: #e06d9c; }
+
+    p { text-align: justify; line-height: 1.6; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="blob" style="top:10%; left:15%; width:200px; height:200px; background: rgba(255,182,193,0.2);"></div>
+  <div class="blob" style="top:60%; left:65%; width:250px; height:250px; background: rgba(182,255,193,0.2);"></div>
+  <div class="blob" style="top:75%; left:30%; width:180px; height:180px; background: rgba(193,182,255,0.2);"></div>
+
+  <div id="loginPage" class="container">
+    <h1>Welcome to AI Career Guidance Tool</h1>
+    <label>Enter Your Name:</label>
+    <input type="text" id="username" placeholder="Your Name">
+    <button onclick="goToMain()">Login</button>
+  </div>
+
+  <div id="mainPage" class="container" style="display:none;">
+    <h2 id="welcomeText"></h2>
+    <label>Choose Your Interest Area:</label>
+    <select id="interest">
+      <option value="technology">Technology</option>
+      <option value="business">Business</option>
+      <option value="creative">Creative Arts</option>
+      <option value="health">Healthcare</option>
+      <option value="education">Education</option>
+    </select>
+
+    <label>Choose Your Skills:</label>
+    <select id="skills">
+      <option value="programming">Programming</option>
+      <option value="data">Data Analysis</option>
+      <option value="design">Graphic Design</option>
+      <option value="communication">Communication</option>
+      <option value="excel">Microsoft Excel</option>
+      <option value="word">Microsoft Word</option>
+      <option value="ppt">PowerPoint</option>
+      <option value="teaching">Teaching</option>
+      <option value="research">Research</option>
+      <option value="problem">Problem Solving</option>
+    </select>
+
+    <button onclick="showCareers()">Find Careers</button>
+  </div>
+
+  <div id="careerPage" class="container" style="display:none;">
+    <h2>Career Options for You</h2>
+    <div id="careerList"></div>
+    <button class="back-btn" onclick="goBack()">🔙 Back to Selections</button>
+  </div>
+
+  <div id="detailsPage" class="container" style="display:none;">
+    <h2 id="careerTitle"></h2>
+
+    <h3>💡 About the Career</h3>
+    <p id="careerDescription"></p>
+
+    <h3>📝 Responsibilities & Daily Work</h3>
+    <p id="careerResponsibilities"></p>
+
+    <h3>🔑 Required Skills</h3>
+    <p id="careerSkills"></p>
+
+    <h3>📚 Recommended Courses & Certifications</h3>
+    <p id="careerCourses"></p>
+
+    <h3>🚀 Future Opportunities</h3>
+    <p id="careerFuture"></p>
+
+    <h3>📄 Sample Career Objective</h3>
+    <p id="careerObjective"></p>
+
+    <button class="back-btn" onclick="goBackToCareers()">🔙 Back to Career Options</button>
+  </div>
+
+  <script>
+    let username = "";
+    // --- Master Career Data Object ---
+    // This object contains all career profiles.
+    const masterCareers = {
+        softwareDeveloper: {
+            title: "Software Developer",
+            description: "Designs, codes, tests, and maintains software applications in multiple environments and platforms, ensuring functionality and performance.",
+            responsibilities: "Develop software, debug issues, collaborate with team members, maintain documentation, and optimize code for efficiency.",
+            skills: "Programming languages (Python, Java, C++), problem solving, communication, teamwork, attention to detail.",
+            courses: "CS50, JavaScript Algorithms, Python for Everybody, React JS Certification, Git & GitHub.",
+            future: "Can grow into Senior Developer, Tech Lead, or CTO roles with experience and specialization.",
+            objective: "A highly motivated and detail-oriented computer science graduate seeking a Software Developer position. Eager to leverage strong skills in Python, Java, and problem-solving to contribute to the development of innovative software solutions and grow with a dynamic team."
+        },
+        dataAnalyst: {
+            title: "Data Analyst",
+            description: "Interprets raw data to provide actionable insights and support business decisions.",
+            responsibilities: "Data cleaning, visualization, report generation, database queries, and trend analysis.",
+            skills: "Excel, SQL, Tableau/PowerBI, critical thinking, analytical skills.",
+            courses: "Google Data Analytics Professional Certificate, Excel to MySQL, Data Analytics with R, Tableau Training.",
+            future: "Senior Data Analyst, BI Specialist, Analytics Manager, or Data Consultant.",
+            objective: "Detail-oriented Data Analyst with proficiency in SQL, Excel, and Tableau. Looking for an opportunity to apply data interpretation and visualization skills to help a company make better business decisions and identify key performance trends."
+        },
+        uiUxDesigner: {
+            title: "UI/UX Designer",
+            description: "Focuses on the user experience and interface of digital products. UI is about the look and feel, while UX is about the overall usability.",
+            responsibilities: "Conduct user research, create wireframes and prototypes, design user-friendly interfaces, and test for usability.",
+            skills: "Figma/Sketch/Adobe XD, user research, wireframing, prototyping, empathy, problem-solving.",
+            courses: "Google UX Design Professional Certificate, Interaction Design Foundation courses.",
+            future: "Senior UX Designer, Product Designer, Head of Design, UX Researcher.",
+            objective: "User-centric UI/UX Designer passionate about creating intuitive and engaging digital experiences. Looking to apply skills in user research, wireframing, and prototyping to design products that are both beautiful and highly functional."
+        },
+        technicalWriter: {
+            title: "Technical Writer",
+            description: "Creates clear, concise, and accurate documentation such as instruction manuals, how-to guides, and articles for complex technical products.",
+            responsibilities: "Work with engineers and product managers to understand the product, write easy-to-understand user documentation, and revise content.",
+            skills: "Excellent writing skills, ability to simplify complex information, attention to detail, communication, proficiency in documentation tools.",
+            courses: "Technical Writing courses on Coursera or Udemy, Certified Professional Technical Communicator (CPTC).",
+            future: "Senior Technical Writer, Documentation Manager, Content Strategist.",
+            objective: "An articulate Technical Writer with a talent for transforming complex technical information into clear and concise documentation. Seeking to help users by creating effective support materials and improving product usability."
+        },
+        itSupportSpecialist: {
+            title: "IT Support Specialist",
+            description: "Provides technical assistance and troubleshooting for computer systems, hardware, and software issues for an organization's employees.",
+            responsibilities: "Diagnose and resolve technical problems, install and configure hardware and software, and provide technical support over the phone, email, or in person.",
+            skills: "Problem-solving, communication, knowledge of operating systems (Windows/Mac), networking basics, customer service.",
+            courses: "CompTIA A+ Certification, Google IT Support Professional Certificate, networking courses.",
+            future: "Senior IT Support, Network Administrator, Systems Administrator, Cybersecurity Analyst.",
+            objective: "Customer-focused IT Support Specialist with strong problem-solving skills. Eager to provide timely and effective technical assistance to ensure smooth system operations and empower users to work efficiently."
+        },
+        corporateTrainer: {
+            title: "Corporate Trainer (Tech Focus)",
+            description: "Designs and delivers training programs to employees on new software, technology, and business processes within a company.",
+            responsibilities: "Assess training needs, create instructional materials (presentations, manuals), conduct training sessions, and evaluate the effectiveness of programs.",
+            skills: "Public speaking, teaching, instructional design, proficiency with specific software, communication.",
+            courses: "Certified Professional in Training Management (CPTM), courses in instructional design and adult learning.",
+            future: "Learning and Development Manager, Training Director.",
+            objective: "Dynamic Corporate Trainer specializing in technology adoption. Aims to enhance employee skills and productivity by designing and delivering engaging and effective technical training programs."
+        },
+        businessAnalyst: {
+            title: "Business Analyst",
+            description: "Analyzes company processes, identifies inefficiencies, and recommends improvements to optimize performance.",
+            responsibilities: "Collect data, generate insights, prepare reports, and support strategic business decisions.",
+            skills: "Excel, SQL, problem solving, communication, presentation skills, business acumen.",
+            courses: "Business Analysis Certification (IIBA), Excel Advanced, Data Analytics for Business.",
+            future: "Senior Analyst, Project Manager, Strategy Consultant, Business Lead.",
+            objective: "Proactive Business Analyst with strong analytical skills. Seeks to bridge the gap between business needs and technical solutions, driving process improvements and supporting strategic goals through data-driven analysis."
+        },
+        projectManager: {
+            title: "Project Manager",
+            description: "Responsible for planning, executing, and closing projects, ensuring they are delivered on time and within budget.",
+            responsibilities: "Define project scope, manage resources and timelines, communicate with stakeholders, and mitigate risks.",
+            skills: "Leadership, communication, organization, risk management, budgeting, project management software (Jira, Asana).",
+            courses: "PMP Certification, Certified Associate in Project Management (CAPM), Agile and Scrum Certifications.",
+            future: "Program Manager, Portfolio Manager, Director of Project Management.",
+            objective: "Certified Project Manager (PMP) with a track record of delivering complex projects on time. Seeking to leverage exceptional communication and leadership skills to drive project success and stakeholder satisfaction."
+        },
+        marketingCoordinator: {
+            title: "Marketing Coordinator",
+            description: "Assists in the development and implementation of a company's marketing plans and campaigns across various channels.",
+            responsibilities: "Create marketing materials, manage social media accounts, analyze campaign performance, and support the marketing team.",
+            skills: "Communication, graphic design basics, social media management, data analysis (marketing metrics), creativity.",
+            courses: "Google Digital Marketing & E-commerce Certificate, HubSpot Content Marketing Certification.",
+            future: "Marketing Manager, Digital Marketing Specialist, Brand Manager.",
+            objective: "Creative and organized Marketing Coordinator aiming to contribute to campaign success by applying skills in digital marketing, content creation, and graphic design to enhance brand visibility and engagement."
+        },
+        administrativeAssistant: {
+            title: "Administrative Assistant",
+            description: "Provides administrative and clerical support to ensure the efficient operation of an office or department.",
+            responsibilities: "Scheduling appointments, writing correspondence (using Word), managing files, and assisting with office management tasks.",
+            skills: "Organization, time management, communication, proficiency in Microsoft Office Suite (Word, Excel, PowerPoint).",
+            courses: "Microsoft Office Specialist (MOS) Certification, courses in office administration.",
+            future: "Executive Assistant, Office Manager, Operations Coordinator.",
+            objective: "Highly organized Administrative Assistant with excellent proficiency in the Microsoft Office Suite. Seeking to provide reliable support and contribute to the smooth and efficient operation of a professional team."
+        },
+        graphicDesigner: {
+            title: "Graphic Designer",
+            description: "Creates visual concepts to communicate ideas that inspire, inform, and captivate consumers.",
+            responsibilities: "Develop logos, illustrations, and other visuals for websites, marketing materials, and products.",
+            skills: "Adobe Creative Suite (Photoshop, Illustrator, InDesign), typography, color theory, creativity.",
+            courses: "Graphic Design Specialization (Coursera), Adobe Certified Professional, UI/UX Design courses.",
+            future: "Senior Graphic Designer, Art Director, Creative Director.",
+            objective: "Innovative Graphic Designer with a strong portfolio and expertise in the Adobe Creative Suite. Seeks to join a creative team to produce compelling visual designs for branding and marketing campaigns."
+        },
+        contentWriter: {
+            title: "Content Writer / Editor",
+            description: "Creates and refines written material for websites, blogs, marketing materials, and publications.",
+            responsibilities: "Write clear, concise, and engaging content. Edit for grammar, style, and clarity using tools like Microsoft Word.",
+            skills: "Excellent writing and grammar, attention to detail, creativity, research skills, proficiency in Microsoft Word.",
+            courses: "Content Marketing Certification (HubSpot), courses on copywriting and technical writing.",
+            future: "Content Strategist, Managing Editor, Communications Manager.",
+            objective: "Versatile Content Writer and Editor with a keen eye for detail and a passion for storytelling. Aims to create high-quality, SEO-optimized content that engages audiences and builds brand authority."
+        },
+        healthAdmin: {
+            title: "Healthcare Administrator",
+            description: "Manages the business side of healthcare facilities, such as hospitals or clinics, ensuring they run efficiently.",
+            responsibilities: "Oversee budgets, manage staff, ensure compliance, and improve patient services using strong communication and organizational skills.",
+            skills: "Leadership, communication, financial management, knowledge of healthcare regulations, problem-solving.",
+            courses: "Bachelor's or Master's in Healthcare Administration, certifications in medical billing.",
+            future: "Hospital CEO, Chief Operating Officer, clinic director.",
+            objective: "Dedicated Healthcare Administrator with a Master's in Healthcare Administration. Seeking to apply strong leadership and communication skills to improve operational efficiency and patient care quality."
+        },
+        clinicalResearcher: {
+            title: "Clinical Research Coordinator",
+            description: "Organizes and manages clinical trials for new drugs or medical devices, ensuring they are conducted safely and ethically.",
+            responsibilities: "Recruit participants, collect and analyze data, ensure compliance with protocols, and maintain detailed records.",
+            skills: "Attention to detail, organization, research ethics, data management, communication.",
+            courses: "Certified Clinical Research Professional (CCRP), courses in biostatistics and epidemiology.",
+            future: "Clinical Trial Manager, Research Scientist, roles in pharmaceutical companies.",
+            objective: "Meticulous Clinical Research Coordinator with experience in managing clinical trials. Aims to contribute to medical advancements by ensuring the integrity and ethical conduct of research studies."
+        },
+        healthInformatics: {
+            title: "Health Informatics Analyst",
+            description: "Manages and analyzes healthcare data, bridging the gap between clinical care and information technology.",
+            responsibilities: "Design and implement healthcare IT systems, analyze clinical data to improve patient outcomes, and ensure data security and compliance.",
+            skills: "Programming (SQL, Python/R), data analysis, understanding of healthcare systems (EHRs), communication.",
+            courses: "Master's in Health Informatics, Certified Health Data Analyst (CHDA).",
+            future: "Senior Informatics Analyst, Clinical Data Manager, Director of Health IT.",
+            objective: "Health Informatics Analyst with a strong background in data analysis and programming. Seeks to leverage technical skills to manage clinical data effectively and improve patient outcomes through technology."
+        },
+        teacher: {
+            title: "Teacher / Educator",
+            description: "Plans, organizes, and delivers instructional programs to help students learn and develop.",
+            responsibilities: "Create lesson plans, teach subjects, grade assignments, manage classroom behavior, and communicate with parents.",
+            skills: "Subject matter expertise, patience, communication, organization, empathy, teaching methodologies.",
+            courses: "Bachelor's/Master's in Education, state teaching license/certification.",
+            future: "Lead Teacher, School Administrator/Principal, Curriculum Developer.",
+            objective: "Passionate and licensed Educator dedicated to creating an engaging and supportive learning environment. Eager to foster intellectual and social development by implementing creative lesson plans."
+        },
+        instructionalDesigner: {
+            title: "Instructional Designer",
+            description: "Designs and develops learning experiences and materials for corporate training or educational institutions.",
+            responsibilities: "Create engaging training content, including presentations (PowerPoint), e-learning modules, and videos.",
+            skills: "Instructional design principles (ADDIE model), proficiency in authoring tools and PowerPoint, creativity.",
+            courses: "Instructional Design certifications, Master's in Educational Technology.",
+            future: "Senior Instructional Designer, Learning and Development Manager, Training Director.",
+            objective: "Creative Instructional Designer with a strong understanding of adult learning principles. Seeks to develop effective and engaging e-learning materials that improve employee performance and support organizational goals."
+        },
+        curriculumDeveloper: {
+            title: "Curriculum Developer",
+            description: "Researches, plans, and develops new curriculum and educational materials for schools or educational organizations.",
+            responsibilities: "Write and edit educational content, create instructional materials using tools like MS Word, align curriculum with standards, and train teachers.",
+            skills: "Writing and editing, educational theory, research, project management, proficiency in Microsoft Word.",
+            courses: "Master's in Curriculum and Instruction or a related field.",
+            future: "Senior Curriculum Specialist, Director of Education, Academic Dean.",
+            objective: "Experienced Curriculum Developer with a passion for creating effective and innovative educational materials. Aims to use strong writing and research skills to design curricula that meet diverse learner needs."
+        }
+    };
+    
+    // This object maps every possible combination to a career profile from the master list.
+    const careerData = {
+      technology: {
+        programming: [masterCareers.softwareDeveloper],
+        data: [masterCareers.dataAnalyst],
+        design: [masterCareers.uiUxDesigner],
+        communication: [masterCareers.technicalWriter],
+        excel: [masterCareers.dataAnalyst],
+        word: [masterCareers.technicalWriter],
+        ppt: [masterCareers.corporateTrainer],
+        teaching: [masterCareers.corporateTrainer],
+        research: [masterCareers.dataAnalyst],
+        problem: [masterCareers.itSupportSpecialist]
+      },
+      business: {
+        programming: [masterCareers.dataAnalyst],
+        data: [masterCareers.businessAnalyst],
+        design: [masterCareers.marketingCoordinator],
+        communication: [masterCareers.projectManager],
+        excel: [masterCareers.businessAnalyst],
+        word: [masterCareers.administrativeAssistant],
+        ppt: [masterCareers.projectManager],
+        teaching: [masterCareers.corporateTrainer],
+        research: [masterCareers.businessAnalyst],
+        problem: [masterCareers.projectManager]
+      },
+      creative: {
+        programming: [masterCareers.softwareDeveloper], // e.g., for interactive art
+        data: [masterCareers.marketingCoordinator],
+        design: [masterCareers.graphicDesigner, masterCareers.uiUxDesigner],
+        communication: [masterCareers.contentWriter],
+        excel: [masterCareers.projectManager],
+        word: [masterCareers.contentWriter],
+        ppt: [masterCareers.graphicDesigner],
+        teaching: [masterCareers.teacher], // e.g., Art Teacher
+        research: [masterCareers.contentWriter],
+        problem: [masterCareers.projectManager]
+      },
+      health: {
+        programming: [masterCareers.healthInformatics],
+        data: [masterCareers.healthInformatics],
+        design: [masterCareers.marketingCoordinator], // for a hospital
+        communication: [masterCareers.healthAdmin],
+        excel: [masterCareers.healthAdmin],
+        word: [masterCareers.administrativeAssistant],
+        ppt: [masterCareers.healthAdmin],
+        teaching: [masterCareers.corporateTrainer], // for healthcare software
+        research: [masterCareers.clinicalResearcher],
+        problem: [masterCareers.healthAdmin]
+      },
+      education: {
+        programming: [masterCareers.softwareDeveloper], // for EdTech
+        data: [masterCareers.dataAnalyst], // for school performance data
+        design: [masterCareers.instructionalDesigner],
+        communication: [masterCareers.teacher],
+        excel: [masterCareers.administrativeAssistant], // for school admin
+        word: [masterCareers.curriculumDeveloper],
+        ppt: [masterCareers.instructionalDesigner],
+        teaching: [masterCareers.teacher],
+        research: [masterCareers.curriculumDeveloper],
+        problem: [masterCareers.teacher]
+      }
+    };
+
+    function goToMain() {
+      username = document.getElementById("username").value.trim();
+      if(username === "") { alert("Please enter your name!"); return; }
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("mainPage").style.display = "block";
+      document.getElementById("welcomeText").innerText = `Hello, ${username}! Let's explore your career options.`;
+    }
+
+    function showCareers() {
+      const interest = document.getElementById("interest").value;
+      const skill = document.getElementById("skills").value;
+      document.getElementById("mainPage").style.display = "none";
+      document.getElementById("careerPage").style.display = "block";
+
+      const careerList = document.getElementById("careerList");
+      careerList.innerHTML = "";
+      
+      const careers = careerData[interest][skill];
+      
+      if(careers && careers.length > 0) {
+        careers.forEach(career => {
+          const div = document.createElement("div");
+          div.classList.add("job-option");
+          div.innerText = career.title;
+          div.onclick = () => showDetails(career);
+          careerList.appendChild(div);
+        });
+      } else {
+        // This 'else' block should theoretically never be reached now
+        careerList.innerHTML = "<p>No specific careers found. Please try another combination.</p>";
+      }
+    }
+
+    function showDetails(career) {
+      document.getElementById("careerPage").style.display = "none";
+      document.getElementById("detailsPage").style.display = "block";
+      document.getElementById("careerTitle").innerText = career.title;
+      document.getElementById("careerDescription").innerText = career.description;
+      document.getElementById("careerResponsibilities").innerText = career.responsibilities;
+      document.getElementById("careerSkills").innerText = career.skills;
+      document.getElementById("careerCourses").innerText = career.courses;
+      document.getElementById("careerFuture").innerText = career.future;
+      document.getElementById("careerObjective").innerText = career.objective;
+    }
+
+    function goBack() {
+      document.getElementById("careerPage").style.display = "none";
+      document.getElementById("mainPage").style.display = "block";
+    }
+
+    function goBackToCareers() {
+      document.getElementById("detailsPage").style.display = "none";
+      document.getElementById("careerPage").style.display = "block";
+    }
+  </script>
+</body>
+</html>
